@@ -1,14 +1,7 @@
 import axios from 'axios';
 import { wrapper as axiosCookiejarSupport } from 'axios-cookiejar-support';
 import { CookieJar } from 'tough-cookie';
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-// Load environment variables from .env file in the root directory
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.resolve(__dirname, '../../../.env') }); // Go up three levels
+import { getConfigWithOverrides } from '../lib/config.js';
 
 // Validation helper functions
 const validateDate = (date) => {
@@ -411,11 +404,7 @@ const sanitizeSection = (sectionData, sectionType) => {
     });
 };
 
-// --- Configuration ---
-const DEFAULT_RX_EMAIL = process.env.RX_RESUME_EMAIL || "emanuvaderland@gmail.com";
-const DEFAULT_RX_PASSWORD = process.env.RX_RESUME_PASSWORD || "E4YSj9UiVuSB3uJ";
-const DEFAULT_RX_BASE_URL = process.env.RX_RESUME_BASE_URL || "https://resume.emmanuelu.com/api";
-const DEFAULT_RX_PUBLIC_URL = process.env.RX_RESUME_PUBLIC_URL || "https://resume.emmanuelu.com";
+// No hardcoded configuration - all loaded securely from environment variables
 
 /**
  * Creates a new resume or updates an existing one with detailed information.
@@ -509,14 +498,13 @@ export async function createAndUpdateResume(params = {}) {
 
         // --- Step 2: Process Auth Parameters & Authenticate ---
         const authParams = params.auth || {};
-        const email = (authParams.email && authParams.email.trim()) ? authParams.email.trim() : DEFAULT_RX_EMAIL;
-        const password = (authParams.password && authParams.password.trim()) ? authParams.password.trim() : DEFAULT_RX_PASSWORD;
-        const baseUrl = (authParams.base_url && authParams.base_url.trim()) ? authParams.base_url.trim() : DEFAULT_RX_BASE_URL;
-        const publicBaseUrl = (authParams.public_url && authParams.public_url.trim()) ? authParams.public_url.trim() : DEFAULT_RX_PUBLIC_URL;
-
-        if (!email || !password || !baseUrl) {
-            throw new Error("Missing required Reactive Resume authentication details");
-        }
+        const config = getConfigWithOverrides({
+            email: authParams.email,
+            password: authParams.password,
+            base_url: authParams.base_url,
+            public_url: authParams.public_url
+        });
+        const { email, password, baseUrl, publicUrl: publicBaseUrl } = config;
 
         // Authenticate
         const authUrl = `${baseUrl}/auth/login`;

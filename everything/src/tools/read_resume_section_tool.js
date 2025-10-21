@@ -1,19 +1,8 @@
  import axios from 'axios';
 import { wrapper as axiosCookiejarSupport } from 'axios-cookiejar-support';
 import { CookieJar } from 'tough-cookie';
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { getConfigWithOverrides } from '../lib/config.js';
 
-// Load environment variables from .env file in the root directory
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
-
-// --- Configuration ---
-const DEFAULT_RX_EMAIL = process.env.RX_RESUME_EMAIL || "emanuvaderland@gmail.com";
-const DEFAULT_RX_PASSWORD = process.env.RX_RESUME_PASSWORD || "E4YSj9UiVuSB3uJ";
-const DEFAULT_RX_BASE_URL = process.env.RX_RESUME_BASE_URL || "http://192.168.50.90:3050/api";
 
 /**
  * Reads a specific section from a resume with minimal but informative content.
@@ -72,13 +61,13 @@ export async function readResumeSection(params = {}) {
         // Apply defaults
         const resumeId = params.resume_id;
         const sectionName = params.section_name.toLowerCase();
-        const email = params.email || DEFAULT_RX_EMAIL;
-        const password = params.password || DEFAULT_RX_PASSWORD;
-        const baseUrl = params.base_url || DEFAULT_RX_BASE_URL;
+        const config = getConfigWithOverrides({
+            email: params.email,
+            password: params.password,
+            base_url: params.base_url
+        });
+        const { email, password, baseUrl } = config;
 
-        if (!email || !password || !baseUrl) {
-            throw new Error("Missing required authentication details in params or environment variables.");
-        }
 
         // Authenticate with retry
         const authUrl = `${baseUrl}/auth/login`;

@@ -2,14 +2,7 @@ import axios from 'axios';
 import { wrapper as axiosCookiejarSupport } from 'axios-cookiejar-support';
 import { CookieJar } from 'tough-cookie';
 import { v4 as uuidv4 } from 'uuid';
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-// Load environment variables from .env file in the root directory
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.resolve(__dirname, '../../../.env') }); // Go up three levels to the project root
+import { getConfigWithOverrides } from '../lib/config.js'; // Go up three levels to the project root
 
 /**
  * Creates a new resume in Reactive Resume via API.
@@ -105,8 +98,8 @@ async function createResume(params = {}) {
         // Configuration from params or environment variables
         const authParams = params.auth || {};
         // Only use params if they are non-empty strings
-        const EMAIL = (authParams.email && authParams.email.trim()) ? authParams.email.trim() : (process.env.RX_RESUME_EMAIL || "emanuvaderland@gmail.com");
-        const PASSWORD = (authParams.password && authParams.password.trim()) ? authParams.password.trim() : (process.env.RX_RESUME_PASSWORD || "E4YSj9UiVuSB3uJ");
+        const EMAIL = (authParams.email && authParams.email.trim()) ? authParams.email.trim() : (process.env.RX_RESUME_EMAIL );
+        const PASSWORD = (authParams.password && authParams.password.trim()) ? authParams.password.trim() : (process.env.RX_RESUME_PASSWORD );
         const BASE_URL = (authParams.base_url && authParams.base_url.trim()) ? authParams.base_url.trim() : (process.env.RX_RESUME_BASE_URL || "http://192.168.50.90:3050/api");
         const PUBLIC_BASE_URL = process.env.RX_RESUME_PUBLIC_URL || "http://192.168.50.90:3000"; // For constructing public URL
 

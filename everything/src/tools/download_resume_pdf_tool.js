@@ -13,10 +13,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') }); // Go up three levels
 
-// --- Configuration ---
-const DEFAULT_RX_EMAIL = process.env.RX_RESUME_EMAIL || "emanuvaderland@gmail.com";
-const DEFAULT_RX_PASSWORD = process.env.RX_RESUME_PASSWORD || "E4YSj9UiVuSB3uJ";
-const DEFAULT_RX_BASE_URL = process.env.RX_RESUME_BASE_URL || "http://192.168.50.90:3050/api";
 const DEFAULT_XBACKBONE_URL = process.env.XBACKBONE_URL || "https://100.80.70.44";
 const DEFAULT_XBACKBONE_TOKEN = process.env.XBACKBONE_TOKEN || "token_2ec2bee6249c1c7a9b363f7925768127";
 
@@ -61,15 +57,15 @@ export async function downloadResumePdf(params = {}) {
         const returnBase64 = params.return_base64 === true;
         const uploadToXbackbone = params.upload_to_xbackbone !== false; // Default true
 
-        const email = params.email || DEFAULT_RX_EMAIL;
-        const password = params.password || DEFAULT_RX_PASSWORD;
-        const baseUrl = params.base_url || DEFAULT_RX_BASE_URL;
+        const config = getConfigWithOverrides({
+            email: params.email,
+            password: params.password,
+            base_url: params.base_url
+        });
+        const { email, password, baseUrl } = config;
         const xbackboneUrl = params.xbackbone_url || DEFAULT_XBACKBONE_URL;
         const xbackboneToken = params.xbackbone_token || DEFAULT_XBACKBONE_TOKEN;
 
-        if (!email || !password || !baseUrl) {
-            throw new Error("Missing required Reactive Resume authentication details (email, password, base_url) in params or environment variables.");
-        }
         if (uploadToXbackbone && (!xbackboneUrl || !xbackboneToken)) {
             throw new Error("Missing required XBackbone details (xbackbone_url, xbackbone_token) for upload in params or environment variables.");
         }

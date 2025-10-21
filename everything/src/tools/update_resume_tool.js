@@ -11,11 +11,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') }); // Go up three levels
 
-// --- Configuration ---
-const DEFAULT_RX_EMAIL = process.env.RX_RESUME_EMAIL || "emanuvaderland@gmail.com";
-const DEFAULT_RX_PASSWORD = process.env.RX_RESUME_PASSWORD || "E4YSj9UiVuSB3uJ";
-const DEFAULT_RX_BASE_URL = process.env.RX_RESUME_BASE_URL || "http://192.168.50.90:3050/api";
-const DEFAULT_RX_PUBLIC_URL = process.env.RX_RESUME_PUBLIC_URL; // Optional env var for public base
 
 // Deep clone utility (simple version)
 function deepClone(obj) {
@@ -77,9 +72,6 @@ export async function updateResume(params = {}) {
         const password = (authParams.password && authParams.password.trim()) ? authParams.password.trim() : DEFAULT_RX_PASSWORD;
         const baseUrl = (authParams.base_url && authParams.base_url.trim()) ? authParams.base_url.trim() : DEFAULT_RX_BASE_URL;
 
-        if (!email || !password || !baseUrl) {
-            throw new Error("Missing required Reactive Resume authentication details (email, password, base_url).");
-        }
 
         // Determine public base URL (for response)
         let publicBaseUrl = DEFAULT_RX_PUBLIC_URL;

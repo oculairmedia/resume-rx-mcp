@@ -26,8 +26,8 @@ async function updateAwards(args) {
     } = args;
 
     // Configuration
-    const apiEmail = email || process.env.RX_EMAIL || "emanuvaderland@gmail.com";
-    const apiPassword = password || process.env.RX_PASSWORD || "E4YSj9UiVuSB3uJ";
+    const apiEmail = email || process.env.RX_EMAIL ;
+    const apiPassword = password || process.env.RX_PASSWORD ;
     const apiUrl = base_url || process.env.RX_BASE_URL || "https://resume.emmanuelu.com/api";
     
     console.log("Using authentication with email:", apiEmail);

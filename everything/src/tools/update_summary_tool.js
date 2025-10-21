@@ -1,19 +1,8 @@
 import axios from 'axios';
 import { wrapper as axiosCookiejarSupport } from 'axios-cookiejar-support';
 import { CookieJar } from 'tough-cookie';
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { getConfigWithOverrides } from '../lib/config.js'; // Go up three levels
 
-// Load environment variables from .env file in the root directory
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.resolve(__dirname, '../../../.env') }); // Go up three levels
-
-// --- Configuration ---
-const DEFAULT_RX_EMAIL = process.env.RX_RESUME_EMAIL || "emanuvaderland@gmail.com";
-const DEFAULT_RX_PASSWORD = process.env.RX_RESUME_PASSWORD || "E4YSj9UiVuSB3uJ";
-const DEFAULT_RX_BASE_URL = process.env.RX_RESUME_BASE_URL || "http://192.168.50.90:3050/api";
 
 /**
  * Updates the summary section of an existing resume in Reactive Resume.
@@ -50,9 +39,6 @@ export async function updateSummary(params = {}) {
         const password = params.password?.trim() || DEFAULT_RX_PASSWORD;
         const baseUrl = params.base_url?.trim() || DEFAULT_RX_BASE_URL;
 
-        if (!email || !password || !baseUrl) {
-            throw new Error("Missing required Reactive Resume authentication details (email, password, base_url).");
-        }
 
         // --- Step 1: Authenticate ---
         const authUrl = `${baseUrl}/auth/login`;

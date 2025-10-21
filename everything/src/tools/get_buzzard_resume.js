@@ -7,8 +7,6 @@ import fs from 'fs';
 
 async function getBuzzardResume() {
     // Configuration
-    const email = "emanuvaderland@gmail.com";
-    const password = "E4YSj9UiVuSB3uJ";
     const baseUrl = "https://resume.emmanuelu.com/api";
     const resumeId = "cm98n39l60001cun2mhkh2v8j"; // Vocational Diplomatic Buzzard
 

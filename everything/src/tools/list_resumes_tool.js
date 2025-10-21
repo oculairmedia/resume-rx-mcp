@@ -1,21 +1,8 @@
 import axios from 'axios';
 import { wrapper as axiosCookiejarSupport } from 'axios-cookiejar-support';
 import { CookieJar } from 'tough-cookie';
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import { URL } from 'url'; // Import URL class for parsing
-
-// Load environment variables from .env file in the root directory
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.resolve(__dirname, '../../../.env') }); // Go up three levels
-
-// --- Configuration ---
-const DEFAULT_RX_EMAIL = process.env.RX_RESUME_EMAIL || "emanuvaderland@gmail.com";
-const DEFAULT_RX_PASSWORD = process.env.RX_RESUME_PASSWORD || "E4YSj9UiVuSB3uJ";
-const DEFAULT_RX_BASE_URL = process.env.RX_RESUME_BASE_URL || "http://192.168.50.90:3050/api";
-const DEFAULT_RX_PUBLIC_URL = process.env.RX_RESUME_PUBLIC_URL; // Optional env var for public base
+import { getConfigWithOverrides } from '../lib/config.js';
 
 /**
  * Lists all resumes for the authenticated user in Reactive Resume.
@@ -34,19 +21,18 @@ export async function listResumes(params = {}) {
     const axiosInstance = axiosCookiejarSupport(axios.create({ jar: cookieJar }));
 
     try {
-        // --- Apply Defaults and Environment Variables ---
-        // Only use params if they are non-empty strings
-        const email = (params.email && params.email.trim()) ? params.email.trim() : DEFAULT_RX_EMAIL;
-        const password = (params.password && params.password.trim()) ? params.password.trim() : DEFAULT_RX_PASSWORD;
-        const baseUrl = (params.base_url && params.base_url.trim()) ? params.base_url.trim() : DEFAULT_RX_BASE_URL;
+        // --- Get configuration with optional overrides from params ---
+        const config = getConfigWithOverrides({
+            email: params.email,
+            password: params.password,
+            base_url: params.base_url,
+            public_url: params.public_url
+        });
+        const { email, password, baseUrl } = config;
         const includePublicUrls = params.include_public_urls !== false; // Default true
 
-        if (!email || !password || !baseUrl) {
-            throw new Error("Missing required Reactive Resume authentication details (email, password, base_url) in params or environment variables.");
-        }
-
         // Determine public base URL
-        let publicBaseUrl = DEFAULT_RX_PUBLIC_URL;
+        let publicBaseUrl = config.publicUrl;
         if (!publicBaseUrl) {
             try {
                 const parsedApiUrl = new URL(baseUrl);

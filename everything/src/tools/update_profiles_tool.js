@@ -11,9 +11,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') }); // Go up three levels
 
-// --- Configuration ---
-const DEFAULT_RX_EMAIL = process.env.RX_EMAIL || "emanuvaderland@gmail.com";
-const DEFAULT_RX_PASSWORD = process.env.RX_PASSWORD || "E4YSj9UiVuSB3uJ";
+const DEFAULT_RX_EMAIL = process.env.RX_EMAIL ;
+const DEFAULT_RX_PASSWORD = process.env.RX_PASSWORD ;
 const DEFAULT_RX_BASE_URL = process.env.RX_BASE_URL || "https://resume.emmanuelu.com/api";
 
 // Deep clone utility (simple version)

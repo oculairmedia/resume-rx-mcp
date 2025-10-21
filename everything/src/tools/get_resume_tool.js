@@ -1,19 +1,7 @@
 import axios from 'axios';
 import { wrapper as axiosCookiejarSupport } from 'axios-cookiejar-support';
 import { CookieJar } from 'tough-cookie';
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-// Load environment variables from .env file in the root directory
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.resolve(__dirname, '../../../.env') }); // Go up three levels
-
-// --- Configuration ---
-const DEFAULT_RX_EMAIL = process.env.RX_RESUME_EMAIL || "emanuvaderland@gmail.com";
-const DEFAULT_RX_PASSWORD = process.env.RX_RESUME_PASSWORD || "E4YSj9UiVuSB3uJ";
-const DEFAULT_RX_BASE_URL = process.env.RX_RESUME_BASE_URL || "http://192.168.50.90:3050/api";
+import { getConfigWithOverrides } from '../lib/config.js';
 
 /**
  * Gets details of a specific resume by ID from Reactive Resume.
@@ -39,15 +27,14 @@ export async function getResume(params = {}) {
             throw new Error("Resume ID (resume_id) is required");
         }
 
-        // --- Apply Defaults and Environment Variables ---
+        // --- Get configuration with optional overrides from params ---
         const resumeId = params.resume_id;
-        const email = params.email || DEFAULT_RX_EMAIL;
-        const password = params.password || DEFAULT_RX_PASSWORD;
-        const baseUrl = params.base_url || DEFAULT_RX_BASE_URL;
-
-        if (!email || !password || !baseUrl) {
-            throw new Error("Missing required Reactive Resume authentication details (email, password, base_url) in params or environment variables.");
-        }
+        const config = getConfigWithOverrides({
+            email: params.email,
+            password: params.password,
+            base_url: params.base_url
+        });
+        const { email, password, baseUrl } = config;
 
         // --- Step 1: Authenticate with Reactive Resume ---
         const authUrl = `${baseUrl}/auth/login`;

@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import { ResumeRxServer } from './core/server.js';
 import { registerToolHandlers } from './tools/index.js';
 import { runStdio, runSSE, runHTTP } from './transports/index.js';
+import { validateConfig } from './lib/config.js';
 
 // Load environment variables
 dotenv.config();
@@ -11,6 +12,11 @@ dotenv.config();
  */
 async function main() {
     try {
+        // Validate configuration before starting server
+        // This will fail fast if required environment variables are missing
+        console.log('Validating configuration...');
+        validateConfig();
+
         // Create server instance
         const server = new ResumeRxServer();
 

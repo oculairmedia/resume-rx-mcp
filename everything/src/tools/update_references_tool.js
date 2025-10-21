@@ -12,8 +12,8 @@ import { v4 as uuidv4 } from 'uuid';
  */
 export async function updateReferences(params = {}) {
     // Configuration
-    const apiEmail = params.email || process.env.RX_EMAIL || "emanuvaderland@gmail.com";
-    const apiPassword = params.password || process.env.RX_PASSWORD || "E4YSj9UiVuSB3uJ";
+    const apiEmail = params.email || process.env.RX_EMAIL ;
+    const apiPassword = params.password || process.env.RX_PASSWORD ;
     const apiUrl = params.base_url || process.env.RX_BASE_URL || "https://resume.emmanuelu.com/api";
     
     console.log("Using authentication with email:", apiEmail);
